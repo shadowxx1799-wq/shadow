@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>لعبة الاقتناص المتقدمة</title>
+
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 15px;
+      color: cyan;
+    }
+
+    .info {
+      font-size: 18px;
+      margin: 10px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100%;
+      height: 80vh;
+      background: #1a1a1a;
+    }
+
+    #circle {
+      width: 60px;
+      height: 60px;
+      background: red;
+      border-radius: 50%;
+      position: absolute;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #msg {
+      font-size: 22px;
+      color: yellow;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🎮 لعبة الاقتناص</h1>
+
+  <div class="info">
+    النقاط: <span id="score">0</span> |
+    الوقت: <span id="time">30</span> |
+    المستوى: <span id="level">1</span>
+  </div>
+
+  <div id="msg"></div>
+
+  <div id="gameArea">
+    <div id="circle" onclick="hit()"></div>
+  </div>
+
+  <script>
+    let score = 0;
+    let time = 30;
+    let level = 1;
+    let speed = 1200;
+    let gameOver = false;
+
+    const circle = document.getElementById("circle");
+    const gameArea = document.getElementById("gameArea");
+
+    function moveCircle() {
+      let x = Math.random() * (gameArea.clientWidth - 60);
+      let y = Math.random() * (gameArea.clientHeight - 60);
+
+      circle.style.left = x + "px";
+      circle.style.top = y + "px";
+    }
+
+    function hit() {
+      if (gameOver) return;
+
+      score++;
+      document.getElementById("score").innerText = score;
+
+      // مستوى جديد كل 10 نقاط
+      if (score % 10 === 0) {
+        level++;
+        document.getElementById("level").innerText = level;
+
+        // تسريع اللعبة
+        speed = Math.max(400, speed - 150);
+      }
+
+      moveCircle();
+    }
+
+    // حركة الدائرة حسب السرعة
+    let interval = setInterval(() => {
+      if (!gameOver) {
+        moveCircle();
+      }
+    }, speed);
+
+    // المؤقت
+    let timer = setInterval(() => {
+      if (time > 0) {
+        time--;
+        document.getElementById("time").innerText = time;
+      } else {
+        gameOver = true;
+        document.getElementById("msg").innerText =
+          "🏁 انتهت اللعبة! نقاطك: " + score;
+        clearInterval(timer);
+        clearInterval(interval);
+        circle.style.display = "none";
+      }
+    }, 1000);
+
+    moveCircle();
+  </script>
+
+</body>
+</html>
